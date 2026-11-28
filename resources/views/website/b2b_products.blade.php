@@ -49,7 +49,7 @@
         </div>
       </section>
 
-      <section class="product-band b2b-product">
+      {{-- <section class="product-band b2b-product">
         <div class="b2b-visual">
           <img class="energy-meter-image" src="{{ asset('assets/energy-meter-eGxbSoRF.png') }}" alt="Oakter energy meter products" />
           <a class="b2b-logo-link" href="https://www.oakter.com/" target="_blank" rel="noopener" aria-label="Visit Oakter website">
@@ -65,7 +65,7 @@
           </p>
           <a class="b2b-brand-link" href="https://www.oakter.com/" target="_blank" rel="noopener">oakter.com</a>
         </div>
-      </section>
+      </section> --}}
 
       <section class="product-band reverse b2b-product">
         <div class="b2b-visual">
