@@ -76,6 +76,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         Route::middleware('permission:dealers')->group(function () {
+            Route::get('dealers/export', [DealerController::class, 'export'])->name('dealers.export');
             Route::resource('dealers', DealerController::class)->except(['show']);
         });
 
