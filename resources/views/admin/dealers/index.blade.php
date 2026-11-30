@@ -8,13 +8,42 @@
       <h1>Dealers</h1>
       <p>Manage Studio AC retail outlets shown on the Find a store page.</p>
     </div>
-    <a class="admin-link-button" href="{{ route('admin.dealers.create') }}">Add dealer</a>
+    <div class="admin-topbar-actions">
+      <a class="admin-link-button secondary" href="{{ $exportUrl }}">Export CSV</a>
+      <a class="admin-link-button" href="{{ route('admin.dealers.create') }}">Add dealer</a>
+    </div>
   </div>
 
   <form class="admin-filters" method="get" action="{{ route('admin.dealers.index') }}">
-    <input type="search" name="q" value="{{ $q }}" placeholder="Search name, state, district, or phone" />
+    <input
+      type="search"
+      name="q"
+      value="{{ old('q', $filters['q']) }}"
+      placeholder="Search name, state, district, phone, or address"
+    />
+    <label class="admin-filter-date">
+      <span>State</span>
+      <select name="state" aria-label="Filter by state">
+        <option value="">All states</option>
+        @foreach ($stateOptions as $stateOption)
+          <option value="{{ $stateOption }}" @selected(old('state', $filters['state']) === $stateOption)>
+            {{ $stateOption }}
+          </option>
+        @endforeach
+      </select>
+    </label>
+    <label class="admin-filter-date">
+      <span>Status</span>
+      <select name="status" aria-label="Filter by status">
+        @foreach (\App\Support\AdminDealerFilters::statusOptions() as $statusOption)
+          <option value="{{ $statusOption }}" @selected(old('status', $filters['status']) === $statusOption)>
+            {{ \App\Support\AdminDealerFilters::statusLabel($statusOption) }}
+          </option>
+        @endforeach
+      </select>
+    </label>
     <button class="admin-button" type="submit">Apply</button>
-    @if ($q !== '')
+    @if ($hasActiveFilters)
       <a class="admin-link-button secondary" href="{{ route('admin.dealers.index') }}">Clear</a>
     @endif
   </form>
@@ -65,7 +94,7 @@
             </tr>
           @empty
             <tr class="admin-table-empty">
-              <td colspan="7">No dealers found.</code>.</td>
+              <td colspan="7">No dealers found.</td>
             </tr>
           @endforelse
         </tbody>

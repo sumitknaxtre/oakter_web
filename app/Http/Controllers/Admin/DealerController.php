@@ -2,36 +2,86 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\DealersExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreDealerRequest;
 use App\Http\Requests\Admin\UpdateDealerRequest;
 use App\Models\Dealer;
+use App\Support\AdminDealerFilters;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DealerController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
-        $q = trim($request->string('q')->toString());
+        $validator = AdminDealerFilters::makeValidator($request);
 
-        $dealers = Dealer::query()
-            ->when($q !== '', function ($query) use ($q) {
-                $query->where(function ($inner) use ($q) {
-                    $inner->where('name', 'like', '%'.$q.'%')
-                        ->orWhere('state', 'like', '%'.$q.'%')
-                        ->orWhere('district', 'like', '%'.$q.'%')
-                        ->orWhere('phone', 'like', '%'.$q.'%');
-                });
-            })
+        if ($validator->fails()) {
+            return redirect()
+                ->route('admin.dealers.index', array_filter([
+                    'q' => $request->string('q')->toString(),
+                    'state' => $request->string('state')->toString(),
+                    'status' => $request->string('status')->toString(),
+                ]))
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $filters = AdminDealerFilters::normalize($validator->validated());
+
+        $dealers = $this->dealerQuery($filters)
             ->ordered()
             ->paginate(15)
             ->withQueryString();
 
         return view('admin.dealers.index', [
             'dealers' => $dealers,
-            'q' => $q,
+            'filters' => $filters,
+            'hasActiveFilters' => AdminDealerFilters::hasActiveFilters($filters),
+            'stateOptions' => AdminDealerFilters::stateOptions(),
+            'exportUrl' => route('admin.dealers.export', AdminDealerFilters::queryParameters($filters)),
+        ]);
+    }
+
+    public function export(Request $request): StreamedResponse|RedirectResponse
+    {
+        $validator = AdminDealerFilters::makeValidator($request);
+
+        if ($validator->fails()) {
+            return redirect()
+                ->route('admin.dealers.index', array_filter([
+                    'q' => $request->string('q')->toString(),
+                    'state' => $request->string('state')->toString(),
+                    'status' => $request->string('status')->toString(),
+                ]))
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $filters = AdminDealerFilters::normalize($validator->validated());
+        $filename = 'oakter-dealers-'.now()->format('Y-m-d-His').'.csv';
+
+        return response()->streamDownload(function () use ($filters) {
+            $handle = fopen('php://output', 'w');
+
+            if ($handle === false) {
+                return;
+            }
+
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
+            fputcsv($handle, DealersExport::headers());
+
+            foreach ($this->dealerQuery($filters)->ordered()->cursor() as $dealer) {
+                fputcsv($handle, DealersExport::row($dealer));
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 
@@ -79,5 +129,15 @@ class DealerController extends Controller
         return redirect()
             ->route('admin.dealers.index')
             ->with('status', 'Dealer deleted successfully.');
+    }
+
+    /**
+     * @param  array{q: string, state: string, status: string}  $filters
+     * @return Builder<Dealer>
+     */
+    private function dealerQuery(array $filters): Builder
+    {
+        return Dealer::query()
+            ->tap(fn (Builder $query) => AdminDealerFilters::apply($query, $filters));
     }
 }
