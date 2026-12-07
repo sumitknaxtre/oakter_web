@@ -213,7 +213,16 @@ function initStoreFinder() {
                 name.textContent = outlet.name;
                 address.className = 'outlet-address';
                 address.textContent = formatAddress(outlet.address || '', outlet.name || '');
-                item.append(name, address);
+                item.append(name);
+
+                if (outlet.is_prime) {
+                    const badge = document.createElement('span');
+                    badge.className = 'outlet-prime-badge';
+                    badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.6 6.6 19.4l1-6.1-4.4-4.3 6.1-.9L12 2.6z"/></svg><span>Prime Dealership</span>';
+                    item.append(badge);
+                }
+
+                item.append(address);
 
                 if (outlet.phone) {
                     const phone = document.createElement('a');
@@ -223,14 +232,55 @@ function initStoreFinder() {
                     item.append(phone);
                 }
 
-                if (outlet.map_url) {
-                    const map = document.createElement('a');
-                    map.className = 'outlet-map';
-                    map.href = outlet.map_url;
-                    map.target = '_blank';
-                    map.rel = 'noopener';
-                    map.textContent = 'View on map';
-                    item.append(map);
+                const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+                const links = [
+                    {
+                        href: outlet.instagram_url,
+                        label: 'Instagram',
+                        openInNewTab: !isTouchDevice,
+                        icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>',
+                    },
+                    {
+                        href: outlet.youtube_url,
+                        label: 'YouTube',
+                        openInNewTab: !isTouchDevice,
+                        icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="3"/><path d="M10.5 9.7v4.6L15.2 12z"/></svg>',
+                    },
+                    {
+                        href: outlet.website_url,
+                        label: 'Website',
+                        openInNewTab: true,
+                        icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.6 3.5 5.4 3.5 8.5s-1.2 5.9-3.5 8.5M12 3.5C9.7 6.1 8.5 8.9 8.5 12s1.2 5.9 3.5 8.5"/></svg>',
+                    },
+                    {
+                        href: outlet.map_url,
+                        label: 'Location',
+                        openInNewTab: !isTouchDevice,
+                        icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.2-5.1 6.2-10A6.2 6.2 0 0 0 12 4.8 6.2 6.2 0 0 0 5.8 11c0 4.9 6.2 10 6.2 10z"/><circle cx="12" cy="11" r="2.1"/></svg>',
+                    },
+                ].filter((link) => Boolean(link.href));
+
+                if (links.length) {
+                    const actions = document.createElement('div');
+                    actions.className = 'outlet-link-icons';
+
+                    links.forEach((link) => {
+                        const anchor = document.createElement('a');
+                        anchor.className = 'outlet-link-icon';
+                        anchor.href = link.href;
+                        anchor.setAttribute('aria-label', link.label);
+                        anchor.title = link.label;
+                        anchor.innerHTML = link.icon;
+
+                        if (link.openInNewTab) {
+                            anchor.target = '_blank';
+                            anchor.rel = 'noopener';
+                        }
+
+                        actions.append(anchor);
+                    });
+
+                    item.append(actions);
                 }
 
                 outletList.append(item);

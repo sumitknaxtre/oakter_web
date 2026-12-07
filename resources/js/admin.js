@@ -65,4 +65,25 @@ function initAdminBillingFieldsToggle() {
     syncBillingFields();
 }
 
-document.addEventListener('DOMContentLoaded', initAdminBillingFieldsToggle);
+function initDealerLinkToggles() {
+    document.querySelectorAll('[data-dealer-link-toggle]').forEach((checkbox) => {
+        const targetSelector = checkbox.getAttribute('data-dealer-link-toggle');
+        const target = targetSelector ? document.querySelector(targetSelector) : null;
+
+        if (! target) {
+            return;
+        }
+
+        const sync = () => {
+            target.hidden = ! checkbox.checked;
+        };
+
+        checkbox.addEventListener('change', sync);
+        sync();
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initAdminBillingFieldsToggle();
+    initDealerLinkToggles();
+});

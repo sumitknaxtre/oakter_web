@@ -533,6 +533,51 @@
     font-weight: 600;
 }
 
+.admin-field input.is-invalid,
+.admin-field:has(.admin-error) input:not([type='checkbox']):not([type='radio']),
+.admin-field:has(.admin-error) textarea,
+.admin-field:has(.admin-error) select {
+    border-color: #f04438;
+}
+
+.admin-dealer-link-list {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-dealer-link-block {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+
+.admin-dealer-option {
+    align-items: flex-start;
+}
+
+.admin-dealer-option > span {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.admin-dealer-option strong {
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.admin-dealer-option .admin-muted {
+    margin-top: 0;
+}
+
+.admin-dealer-link-block .admin-field[hidden] {
+    display: none;
+}
+
 .admin-muted {
     display: block;
     margin-top: 4px;

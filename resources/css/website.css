@@ -582,6 +582,30 @@
     font-size: 1.02rem;
 }
 
+.outlet-prime-badge {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--white);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.outlet-prime-badge svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+    fill: currentColor;
+}
+
 .outlet-address {
     white-space: pre-line;
     line-height: 1.45;
@@ -598,14 +622,51 @@
     color: var(--ink);
 }
 
-.outlet-map {
-    width: fit-content;
-    color: var(--cool);
-    font-weight: 700;
+.outlet-link-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
 }
 
-.outlet-map:hover {
-    color: var(--ink);
+.outlet-link-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--muted);
+    transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+
+.outlet-link-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.outlet-link-icon[aria-label="YouTube"] svg path {
+    fill: currentColor;
+    stroke: none;
+}
+
+.outlet-link-icon[aria-label="YouTube"] svg rect {
+    fill: none;
+    stroke: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .outlet-link-icon:hover {
+        color: var(--ink);
+        border-color: var(--ink);
+        background: var(--soft);
+    }
 }
 
 /* Desktop feature-grid: avoid border-right disappearing between columns (subpixel paint-over) */
