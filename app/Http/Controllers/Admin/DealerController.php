@@ -90,6 +90,11 @@ class DealerController extends Controller
         return view('admin.dealers.create', [
             'dealer' => new Dealer([
                 'is_active' => true,
+                'is_prime' => false,
+                'has_instagram' => false,
+                'has_youtube' => false,
+                'has_website' => false,
+                'has_location' => false,
                 'sort_order' => 0,
             ]),
             'states' => Dealer::adminRegionOptions(),

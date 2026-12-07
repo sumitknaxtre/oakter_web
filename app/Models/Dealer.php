@@ -12,9 +12,17 @@ class Dealer extends Model
         'address',
         'phone',
         'map_url',
+        'has_location',
+        'instagram_url',
+        'has_instagram',
+        'youtube_url',
+        'has_youtube',
+        'website_url',
+        'has_website',
         'state',
         'district',
         'is_active',
+        'is_prime',
         'sort_order',
     ];
 
@@ -22,8 +30,33 @@ class Dealer extends Model
     {
         return [
             'is_active' => 'boolean',
+            'is_prime' => 'boolean',
+            'has_location' => 'boolean',
+            'has_instagram' => 'boolean',
+            'has_youtube' => 'boolean',
+            'has_website' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public function publicInstagramUrl(): ?string
+    {
+        return $this->has_instagram ? $this->instagram_url : null;
+    }
+
+    public function publicYoutubeUrl(): ?string
+    {
+        return $this->has_youtube ? $this->youtube_url : null;
+    }
+
+    public function publicWebsiteUrl(): ?string
+    {
+        return $this->has_website ? $this->website_url : null;
+    }
+
+    public function publicMapUrl(): ?string
+    {
+        return $this->has_location ? $this->map_url : null;
     }
 
     /**
