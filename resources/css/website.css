@@ -588,8 +588,8 @@
     align-items: center;
     gap: 6px;
     margin-top: 2px;
-    padding: 5px 12px;
-    border-radius: var(--radius-pill);
+    padding: 5px 14px 5px 10px;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
     background: var(--accent);
     color: var(--white);
     font-size: .72rem;

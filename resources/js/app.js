@@ -163,6 +163,12 @@ function initStoreFinder() {
         page.classList.toggle('has-results', state === 'results');
     };
 
+    const toTitleCase = (value) =>
+        String(value)
+            .toLowerCase()
+            .replace(/(^|[^a-z0-9])([a-z])/g, (_, boundary, letter) => boundary + letter.toUpperCase())
+            .replace(/\bPin\b/g, 'PIN');
+
     const formatAddress = (address, storeName) => {
         let formattedAddress = address.replace(/\s+/g, ' ').trim();
         const escapedStoreName = storeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -181,7 +187,7 @@ function initStoreFinder() {
             formattedAddress = formattedAddress.replace(/(?:,\s*|\s+)(\d{6})\b/, '\nPIN $1');
         }
 
-        return formattedAddress;
+        return toTitleCase(formattedAddress);
     };
 
     const renderDistricts = (state, districts) => {
@@ -210,9 +216,10 @@ function initStoreFinder() {
                 const name = document.createElement('strong');
                 const address = document.createElement('span');
 
-                name.textContent = outlet.name;
+                const dealerName = outlet.name || '';
+                name.textContent = dealerName.toUpperCase();
                 address.className = 'outlet-address';
-                address.textContent = formatAddress(outlet.address || '', outlet.name || '');
+                address.textContent = formatAddress(outlet.address || '', dealerName);
                 item.append(name);
 
                 if (outlet.is_prime) {
